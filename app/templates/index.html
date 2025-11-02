@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Welcome to Flask!</h1>
+    <h1>Welcome to TinyURL Portal!</h1>
     <input id="url" type="text" placeholder="Enter a link to shorten">
     <button onclick="shortenURL()">Shorten</button>
 
@@ -14,6 +14,7 @@
 
     <input id="shortenedURL" type="text" placeholder="Enter a shortened link to find">
     <button onclick="getOriginalURL()">Get Original URL</button>
+    <button onclick="redirectOriginalURL()">Redirect</button>
 
     <p id="originalURLResponse"></p>
 
@@ -31,11 +32,34 @@
         }
 
         async function getOriginalURL() {
-            const shortenedURL = document.getElementById("shortenedURL").value;
+            const shortenedURL = document.getElementById("shortenedURL").value.trim();
+
+            
+            if (!shortenedURL) {
+                document.getElementById("originalURLResponse").innerText = "Please enter a shortened URL!";
+                return;
+            }
+
             const res = await fetch(`/api/getOriginalURL?shortened_url=${encodeURIComponent(shortenedURL)}`);
             const data = await res.json();
             console.log(res.status, res.headers.get("content-type"));
             document.getElementById("originalURLResponse").innerText = data.message;
+        }
+
+        async function redirectOriginalURL() {
+            const shortenedURL = document.getElementById("shortenedURL").value.trim();
+
+            if (!shortenedURL) {
+                document.getElementById("originalURLResponse").innerText = "Please enter a shortened URL!";
+                return;
+            }
+
+            // If your Flask redirect route is /<short_code>
+            const redirectUrl = `${window.location.origin}/api/redirect/${encodeURIComponent(shortenedURL)}`;
+
+            // Open in new tab
+            window.open(redirectUrl, "_blank");
+            document.getElementById("response").innerText = "Opened link in a new tab!";
         }
     </script>
 </body>
