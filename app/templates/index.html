@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TinyURL shortner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Welcome to Flask!</h1>
+    <input id="url" type="text" placeholder="Enter a link to shorten">
+    <button onclick="shortenURL()">Shorten</button>
+
+    <p id="shortenURLResponse"></p>
+
+    <input id="shortenedURL" type="text" placeholder="Enter a shortened link to find">
+    <button onclick="getOriginalURL()">Get Original URL</button>
+
+    <p id="originalURLResponse"></p>
+
+    <script>
+        async function shortenURL() {
+            const url = document.getElementById("url").value;
+            const res = await fetch("/api/shorten", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ url }),
+            });
+            const data = await res.json();
+            console.log(res.status, res.headers.get("content-type"));
+            document.getElementById("shortenURLResponse").innerText = data.message;
+        }
+
+        async function getOriginalURL() {
+            const shortenedURL = document.getElementById("shortenedURL").value;
+            const res = await fetch(`/api/getOriginalURL?shortened_url=${encodeURIComponent(shortenedURL)}`);
+            const data = await res.json();
+            console.log(res.status, res.headers.get("content-type"));
+            document.getElementById("originalURLResponse").innerText = data.message;
+        }
+    </script>
+</body>
+</html>
